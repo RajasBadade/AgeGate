@@ -1,7 +1,8 @@
 /**
- * Wallet Connect Component
- * 
- * Handles Lace wallet connection/disconnection and displays connection status
+ * WalletConnect component
+ *
+ * Handles Lace wallet (or any CAIP-372 Midnight wallet) connection.
+ * Uses the real window.midnight DApp Connector API v4.
  */
 
 import React from 'react';
@@ -13,18 +14,28 @@ export const WalletConnect: React.FC = () => {
   return (
     <div className="wallet-connect">
       <h2>Wallet Connection</h2>
-      
+
+      {!walletState.walletInstalled && (
+        <div className="error-message">
+          Lace wallet not detected.{' '}
+          <a href="https://www.lace.io" target="_blank" rel="noreferrer">
+            Install Lace
+          </a>{' '}
+          and enable the Midnight network, then refresh.
+        </div>
+      )}
+
       {!walletState.connected ? (
         <div className="wallet-disconnected">
-          <p>Connect your Lace wallet to verify your age privately</p>
-          <button 
+          <p>Connect your Lace wallet to begin private age verification.</p>
+          <button
             onClick={connect}
-            disabled={isConnecting}
+            disabled={isConnecting || !walletState.walletInstalled}
             className="connect-button"
           >
-            {isConnecting ? 'Connecting...' : 'Connect Lace Wallet'}
+            {isConnecting ? 'Connecting…' : 'Connect Lace Wallet'}
           </button>
-          
+
           {error && (
             <div className="error-message">
               <strong>Error:</strong> {error}
@@ -33,33 +44,30 @@ export const WalletConnect: React.FC = () => {
         </div>
       ) : (
         <div className="wallet-connected">
-          <div className="connection-status">
-            ✅ <strong>Connected</strong>
-          </div>
-          
+          <div className="connection-status">✅ <strong>Connected</strong></div>
+
           <div className="wallet-info">
             <div className="info-row">
-              <span className="label">Address:</span>
-              <code className="address">{walletState.address}</code>
+              <span className="label">Shielded address:</span>
+              <code className="address">{truncate(walletState.shieldedAddress)}</code>
             </div>
-            
+            <div className="info-row">
+              <span className="label">Unshielded address:</span>
+              <code className="address">{truncate(walletState.unshieldedAddress)}</code>
+            </div>
             <div className="info-row">
               <span className="label">Network:</span>
-              <span className="value">{walletState.network || 'Midnight Preprod'}</span>
+              <span className="value">{walletState.network}</span>
             </div>
-            
-            {walletState.balance && (
+            {walletState.dustBalance && (
               <div className="info-row">
-                <span className="label">Balance:</span>
-                <span className="value">{walletState.balance} MIDNIGHT</span>
+                <span className="label">Dust balance:</span>
+                <span className="value">{walletState.dustBalance} DUST</span>
               </div>
             )}
           </div>
-          
-          <button 
-            onClick={disconnect}
-            className="disconnect-button"
-          >
+
+          <button onClick={disconnect} className="disconnect-button">
             Disconnect
           </button>
         </div>
@@ -67,3 +75,9 @@ export const WalletConnect: React.FC = () => {
     </div>
   );
 };
+
+function truncate(addr: string | null): string {
+  if (!addr) return '—';
+  if (addr.length <= 24) return addr;
+  return addr.slice(0, 12) + '…' + addr.slice(-8);
+}

@@ -13,8 +13,13 @@
     "lint": "eslint . --ext ts,tsx"
   },
   "dependencies": {
-    "@midnight-ntwrk/midnight-js-sdk": "^0.7.0",
-    "@lace-io/wallet-sdk": "^1.0.0",
+    "@midnight-ntwrk/compact-runtime": "0.16.0",
+    "@midnight-ntwrk/midnight-js-contracts": "4.1.1",
+    "@midnight-ntwrk/midnight-js-types": "4.1.1",
+    "@midnight-ntwrk/midnight-js-network-id": "4.1.1",
+    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "4.1.1",
+    "@midnight-ntwrk/midnight-js-level-private-state-provider": "4.1.1",
+    "@midnight-ntwrk/wallet-api": "5.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },

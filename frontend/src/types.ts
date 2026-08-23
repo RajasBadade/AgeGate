@@ -1,10 +1,10 @@
 /**
- * Type definitions for AgeGate frontend
+ * Shared type definitions for AgeGate frontend
  */
 
 export interface Credential {
   credentialId: string;
-  dateOfBirth: string;
+  dateOfBirth: string; // YYYY-MM-DD — private, never sent on-chain
   issuedAt: string;
   issuerPublicKey: string;
   signature: string;
@@ -15,13 +15,16 @@ export interface VerificationResult {
   threshold: number;
   timestamp: string;
   transactionHash?: string;
+  contractAddress?: string;
 }
 
 export interface WalletState {
   connected: boolean;
-  address: string | null;
+  shieldedAddress: string | null;
+  unshieldedAddress: string | null;
   network: string | null;
-  balance: string | null;
+  dustBalance: string | null;
+  walletInstalled: boolean;
 }
 
 export interface PrivacyInfo {

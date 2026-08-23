@@ -1,46 +1,55 @@
 /**
- * Wallet Hook
- * 
- * Manages Lace wallet connection state and interactions
+ * useWallet hook
+ *
+ * Manages Midnight DApp Connector wallet state (Lace + any CAIP-372 wallet).
+ * Uses the real window.midnight API (dapp-connector-api v4).
  */
 
 import { useState, useEffect, useCallback } from 'react';
 import { WalletState } from '../types';
-import { initializeLaceWallet, connectWallet, disconnectWallet, getWalletInfo } from '../lib/midnight';
+import {
+  isWalletInstalled,
+  connectWallet as doConnect,
+  disconnectWallet as doDisconnect,
+  getWalletInfo,
+  NETWORK_IDS,
+} from '../lib/midnight';
 
 export const useWallet = () => {
   const [walletState, setWalletState] = useState<WalletState>({
     connected: false,
-    address: null,
+    shieldedAddress: null,
+    unshieldedAddress: null,
     network: null,
-    balance: null
+    dustBalance: null,
+    walletInstalled: false,
   });
-  
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // On mount: detect wallet and restore session if already connected
   useEffect(() => {
-    // Initialize wallet on mount
-    const init = async () => {
-      try {
-        await initializeLaceWallet();
-        
-        // Check if already connected
-        const info = await getWalletInfo();
+    const installed = isWalletInstalled();
+    setWalletState((s) => ({ ...s, walletInstalled: installed }));
+
+    if (!installed) return;
+
+    getWalletInfo()
+      .then((info) => {
         if (info) {
           setWalletState({
             connected: true,
-            address: info.address,
+            shieldedAddress: info.shieldedAddress,
+            unshieldedAddress: info.unshieldedAddress,
             network: info.network,
-            balance: info.balance
+            dustBalance: info.dustBalance,
+            walletInstalled: true,
           });
         }
-      } catch (err) {
-        console.error('Failed to initialize wallet:', err);
-      }
-    };
-
-    init();
+      })
+      .catch(() => {
+        /* wallet not yet connected — silent */
+      });
   }, []);
 
   const connect = useCallback(async () => {
@@ -48,45 +57,38 @@ export const useWallet = () => {
     setError(null);
 
     try {
-      const info = await connectWallet();
-      
+      const info = await doConnect(NETWORK_IDS.PREPROD);
+
+      // Fetch dust balance after connecting
+      const full = await getWalletInfo();
+
       setWalletState({
         connected: true,
-        address: info.address,
+        shieldedAddress: info.shieldedAddress,
+        unshieldedAddress: info.unshieldedAddress,
         network: info.network,
-        balance: info.balance
+        dustBalance: full?.dustBalance ?? null,
+        walletInstalled: true,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to connect wallet';
-      setError(message);
-      console.error('Wallet connection error:', err);
+      setError(err instanceof Error ? err.message : 'Failed to connect wallet');
     } finally {
       setIsConnecting(false);
     }
   }, []);
 
-  const disconnect = useCallback(async () => {
-    try {
-      await disconnectWallet();
-      
-      setWalletState({
-        connected: false,
-        address: null,
-        network: null,
-        balance: null
-      });
-      
-      setError(null);
-    } catch (err) {
-      console.error('Wallet disconnection error:', err);
-    }
+  const disconnect = useCallback(() => {
+    doDisconnect();
+    setWalletState((s) => ({
+      connected: false,
+      shieldedAddress: null,
+      unshieldedAddress: null,
+      network: null,
+      dustBalance: null,
+      walletInstalled: s.walletInstalled,
+    }));
+    setError(null);
   }, []);
 
-  return {
-    walletState,
-    connect,
-    disconnect,
-    isConnecting,
-    error
-  };
+  return { walletState, connect, disconnect, isConnecting, error };
 };
