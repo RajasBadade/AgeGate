@@ -1,7 +1,5 @@
 /**
- * Main App Component
- * 
- * Orchestrates the entire age verification flow
+ * App root component — wires wallet state into child components
  */
 
 import React, { useState } from 'react';
@@ -21,13 +19,12 @@ function App() {
 
   const handleVerification = async (credential: Credential, threshold: number) => {
     setIsVerifying(true);
-    
     try {
-      const verificationResult = await verifyAge(credential, threshold);
-      setResult(verificationResult);
-    } catch (error) {
-      console.error('Verification error:', error);
-      throw error;
+      const res = await verifyAge(credential, threshold);
+      setResult(res);
+    } catch (err) {
+      console.error('Verification error:', err);
+      throw err;
     } finally {
       setIsVerifying(false);
     }
@@ -43,13 +40,13 @@ function App() {
       <main className="app-main">
         <section className="left-column">
           <WalletConnect />
-          
+
           <CredentialForm
             onSubmit={handleVerification}
             isSubmitting={isVerifying}
             disabled={!walletState.connected}
           />
-          
+
           <ResultDisplay result={result} />
         </section>
 
@@ -60,7 +57,7 @@ function App() {
 
       <footer className="app-footer">
         <p>
-          Built on <strong>Midnight</strong> blockchain • 
+          Built on <strong>Midnight</strong> blockchain •{' '}
           Powered by <strong>Zero-Knowledge Proofs</strong>
         </p>
         <p className="footer-note">
