@@ -1,0 +1,163 @@
+/**
+ * AgeGate - Private Age Verification Circuit
+ * 
+ * This Compact smart contract proves a user meets a minimum age threshold
+ * WITHOUT revealing their date of birth or exact age on-chain.
+ * 
+ * Privacy guarantees:
+ * - Date of birth stays in zero-knowledge (private witness)
+ * - Issuer signature stays in zero-knowledge (private witness)
+ * - Only a boolean pass/fail result is public
+ * 
+ * Security features:
+ * - Credential must be signed by trusted issuer
+ * - Replay attack prevention via credential ID tracking
+ */
+
+circuit AgeGate {
+    // ======================
+    // STATE
+    // ======================
+    
+    /**
+     * Trusted issuer's public key (Ed25519)
+     * In production, this would be a government ID authority,
+     * KYC provider, or other credential issuer
+     */
+    const ISSUER_PUBLIC_KEY: PublicKey;
+    
+    /**
+     * Set of used credential IDs to prevent replay attacks
+     * Once a credential is used, it cannot be reused
+     */
+    private used_credentials: Map<U64, Bool>;
+    
+    // ======================
+    // INITIALIZATION
+    // ======================
+    
+    /**
+     * Initialize contract with trusted issuer's public key
+     */
+    export witness init(issuer_pubkey: PublicKey) -> Void {
+        ISSUER_PUBLIC_KEY = issuer_pubkey;
+        used_credentials = Map::new();
+    }
+    
+    // ======================
+    // MAIN VERIFICATION LOGIC
+    // ======================
+    
+    /**
+     * Verify age meets threshold without revealing date of birth
+     * 
+     * @param date_of_birth - Private: User's DOB as YYYYMMDD integer (e.g., 19900515)
+     * @param credential_id - Private: Unique credential identifier
+     * @param issuer_signature - Private: Signature from trusted issuer
+     * @param min_age_threshold - Public: Minimum age required (e.g., 18, 21)
+     * @param reference_date - Public: Current date as YYYYMMDD (e.g., 20260823)
+     * 
+     * @returns meets_threshold - Public: true if age >= threshold, false otherwise
+     */
+    export witness verify_age(
+        // PRIVATE INPUTS (zero-knowledge)
+        date_of_birth: U64,
+        credential_id: U64,
+        issuer_signature: Signature,
+        
+        // PUBLIC INPUTS
+        min_age_threshold: U8,
+        reference_date: U64
+    ) -> Bool {
+        // ==========================================
+        // STEP 1: Prevent Replay Attacks
+        // ==========================================
+        
+        // Check if this credential has been used before
+        let already_used: Bool = match used_credentials.get(credential_id) {
+            Some(val) => val,
+            None => false
+        };
+        
+        // Reject if credential was already used
+        assert(!already_used, "Credential already used");
+        
+        // Mark credential as used
+        used_credentials.insert(credential_id, true);
+        
+        // ==========================================
+        // STEP 2: Verify Issuer Signature
+        // ==========================================
+        
+        // Construct the message that was signed by the issuer
+        // Format: credential_id || date_of_birth
+        let message: Bytes = credential_id.to_bytes() + date_of_birth.to_bytes();
+        
+        // Verify signature is valid from trusted issuer
+        let signature_valid: Bool = verify_signature(
+            ISSUER_PUBLIC_KEY,
+            message,
+            issuer_signature
+        );
+        
+        assert(signature_valid, "Invalid issuer signature");
+        
+        // ==========================================
+        // STEP 3: Calculate Age (Zero-Knowledge)
+        // ==========================================
+        
+        // Extract year, month, day from YYYYMMDD format
+        let birth_year: U64 = date_of_birth / 10000;
+        let birth_month: U64 = (date_of_birth / 100) % 100;
+        let birth_day: U64 = date_of_birth % 100;
+        
+        let ref_year: U64 = reference_date / 10000;
+        let ref_month: U64 = (reference_date / 100) % 100;
+        let ref_day: U64 = reference_date % 100;
+        
+        // Calculate age in years
+        let mut age: U64 = ref_year - birth_year;
+        
+        // Adjust if birthday hasn't occurred yet this year
+        let birthday_passed: Bool = (ref_month > birth_month) || 
+                                     ((ref_month == birth_month) && (ref_day >= birth_day));
+        
+        if !birthday_passed {
+            age = age - 1;
+        }
+        
+        // ==========================================
+        // STEP 4: Compare Against Threshold
+        // ==========================================
+        
+        // Check if age meets minimum threshold
+        let meets_threshold: Bool = age >= (min_age_threshold as U64);
+        
+        // ==========================================
+        // RETURN PUBLIC OUTPUT (only the boolean)
+        // ==========================================
+        
+        return meets_threshold;
+    }
+    
+    // ======================
+    // QUERY FUNCTIONS
+    // ======================
+    
+    /**
+     * Check if a credential ID has been used (for testing/debugging)
+     */
+    export witness is_credential_used(credential_id: U64) -> Bool {
+        return match used_credentials.get(credential_id) {
+            Some(val) => val,
+            None => false
+        };
+    }
+    
+    /**
+     * Get the trusted issuer's public key (for verification)
+     */
+    export witness get_issuer_pubkey() -> PublicKey {
+        return ISSUER_PUBLIC_KEY;
+    }
+}
