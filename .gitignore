@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+*.log
+
+# Build outputs
+dist/
+build/
+out/
+*.js.map
+
+# Compact compiler outputs
+contract/build/
+contract/generated/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Credentials (demo only - never commit real credentials)
+credentials/*.json
+!credentials/example-credential.json
+
+# Deployment artifacts
+deployments/*.json
+!deployments/.gitkeep
