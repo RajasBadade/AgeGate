@@ -1,0 +1,22 @@
+{
+  "name": "@agegate/issuer-tool",
+  "version": "1.0.0",
+  "description": "Mock credential issuer for AgeGate demo",
+  "private": true,
+  "main": "dist/issuer.js",
+  "bin": {
+    "agegate-issuer": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "generate": "ts-node src/cli.ts generate",
+    "verify": "ts-node src/cli.ts verify",
+    "keygen": "ts-node src/cli.ts keygen"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}
