@@ -1,6 +1,6 @@
 # AgeGate - Private Age Verification on Midnight
 
-[![CI/CD](https://github.com/YOUR_USERNAME/agegate-midnight/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/agegate-midnight/actions/workflows/ci.yml)
+[![CI/CD](https://github.com/RajasBadade/AgeGate/actions/workflows/ci.yml/badge.svg)](https://github.com/RajasBadade/AgeGate/actions/workflows/ci.yml)
 
 > **Privacy-preserving age verification using zero-knowledge proofs on the Midnight blockchain**
 
@@ -79,8 +79,8 @@ agegate-midnight-dapp/
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/agegate-midnight.git
-cd agegate-midnight
+git clone https://github.com/RajasBadade/AgeGate.git
+cd AgeGate
 
 # Install all dependencies
 npm run install:all
@@ -170,7 +170,7 @@ midnight-cli contract verify --address <CONTRACT_ADDRESS> --network preprod
 
 ### Live Demo
 
-🔗 **Live dApp**: [https://agegate-midnight.vercel.app](https://agegate-midnight.vercel.app) *(TBD after deployment)*
+🔗 **Live dApp**: [https://agegate-midnight.vercel.app](https://agegate-midnight.vercel.app) *(deploy to Vercel after Preprod contract is live)*
 
 ---
 

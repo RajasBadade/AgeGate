@@ -14,8 +14,8 @@ Complete guide for deploying AgeGate to Midnight Preprod testnet and hosting the
 
 ```bash
 # Clone repository
-git clone https://github.com/YOUR_USERNAME/agegate-midnight.git
-cd agegate-midnight
+git clone https://github.com/RajasBadade/AgeGate.git
+cd AgeGate
 
 # Install all dependencies
 npm run install:all
@@ -159,7 +159,7 @@ netlify deploy --prod
 
 ```bash
 # Add to frontend/package.json:
-# "homepage": "https://USERNAME.github.io/agegate-midnight"
+# "homepage": "https://rajasbadade.github.io/AgeGate"
 
 # Install gh-pages
 npm i -D gh-pages
@@ -183,7 +183,7 @@ Update the following sections in README.md:
 
 2. **Live Demo Link**
    ```markdown
-   🔗 **Live dApp**: [https://agegate-midnight.vercel.app](https://your-url)
+   🔗 **Live dApp**: [https://agegate-midnight.vercel.app](https://your-url-after-deploy)
    ```
 
 3. **Badge (optional)**
@@ -200,7 +200,7 @@ git commit -m "deploy: deploy contract to Preprod"
 git push origin main
 
 # Check GitHub Actions:
-# https://github.com/YOUR_USERNAME/agegate-midnight/actions
+# https://github.com/RajasBadade/AgeGate/actions
 ```
 
 Ensure all jobs pass:
@@ -290,4 +290,4 @@ For real-world deployment:
 
 - Midnight Docs: https://docs.midnight.network
 - Discord: https://discord.gg/midnight
-- GitHub Issues: https://github.com/YOUR_USERNAME/agegate-midnight/issues
+- GitHub Issues: https://github.com/RajasBadade/AgeGate/issues
